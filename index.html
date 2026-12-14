@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大阪京都搭車指南</title>
+<meta name="claude:search" content="給好朋友一起去大阪、京都 6 天旅行用的搭車指南。上方日曆標出 1/9～1/14 和日本放假的日子，點日期看當天要坐的每一段車：從哪站上車、坐哪條線、往哪個方向、在哪站下車、多久多少錢、要不要先買票。另有日本車種和台灣對照、西瓜卡加值、新制退稅的機場流程、官方路線圖連結。">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="搭車指南">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#0a3a72">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1626);
+--ink:light-dark(#14181f,#eef2f8);
+--mute:light-dark(#4a5363,#b3bfd1);
+--line:light-dark(#d5dce7,#2a3a55);
+--soft:light-dark(#eef4fb,#13223a);
+--blue:light-dark(#0b5cad,#6cb2ff);
+--deep:#0a3a72;
+--orange:light-dark(#b55200,#ffad5c);
+--warn:light-dark(#fdf4ea,#2e2213)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+a{color:var(--blue)}
+.band{padding-block:clamp(22px,4vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1000px;margin:0 auto}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0 0 6px;font-weight:900}
+h2{font-size:clamp(26px,4vw,36px);line-height:1.15;margin:0 0 6px;font-weight:900}
+h3{font-size:20px;line-height:1.3;margin:0}
+p{margin:0 0 10px}
+
+/* ===== hero：日曆儀表板＋站名看板 ===== */
+.hero{background:var(--deep);color:#fff}
+.hero .lead{color:#dce8f7;font-size:16px;margin-bottom:14px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,4vw,44px);align-items:start}
+@media(max-width:760px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+.code{display:inline-grid;place-items:center;border:2.5px solid currentColor;border-radius:7px;font-weight:900;line-height:1;padding:4px 6px;min-width:42px;text-align:center;font-size:15px}
+
+.cal{background:#fff;color:#14181f;border-radius:12px;padding:12px 12px 10px;box-shadow:0 14px 0 -8px rgba(0,0,0,.25)}
+.cal .ch{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px 8px;font-weight:900;font-size:17px}
+.cal .ch span{font-size:13px;font-weight:700;color:#b55200}
+.cal .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .wd{text-align:center;font-size:13px;font-weight:700;color:#4a5363;padding-bottom:2px}
+.cal .wd.off{color:#b55200}
+.cal .c{font:inherit;color:inherit;background:none;border:0;border-radius:9px;padding:6px 0 5px;text-align:center;line-height:1.1;min-height:58px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.cal .c .n{font-size:20px;font-weight:900}
+.cal .c .t{font-size:11px;font-weight:700;white-space:nowrap}
+.cal .c.past{color:#a3acb9}
+.cal .c.off .n{color:#b55200}
+.cal button.c{background:#eef4fb;cursor:pointer}
+.cal button.c .t{color:#0b5cad}
+.cal button.c[aria-pressed=true]{background:#0b5cad;color:#fff}
+.cal button.c[aria-pressed=true] .n,.cal button.c[aria-pressed=true] .t{color:#fff}
+.cal .h{font-size:10px;font-weight:700;color:#b55200;border:1.5px solid #b55200;border-radius:4px;padding:0 2px;line-height:1.4;white-space:nowrap;letter-spacing:-.5px}
+.cal button.c[aria-pressed=true] .h{color:#fff;border-color:#fff}
+.cal .legend{margin:8px 4px 0;font-size:13px;color:#4a5363}
+.cal .legend b{color:#b55200}
+.today[hidden]{display:none}
+.today{margin-top:12px;background:rgba(255,255,255,.1);border-radius:10px;padding:10px 14px}
+.today .k{font-size:13px;color:#cfdcf0;font-weight:700}
+.today .v{font-size:18px;font-weight:900}
+
+.sign{background:#fff;color:#111;border-radius:10px;overflow:hidden;box-shadow:0 14px 0 -8px rgba(0,0,0,.25)}
+.sign .top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px 0;font-size:14px;color:#333;font-weight:700}
+.sign .mid{display:flex;align-items:center;gap:16px;padding:8px 16px 14px}
+.sign .code{color:#0b5cad;font-size:22px;width:68px;height:68px;border-radius:50%;border-width:6px;padding:0}
+.sign .code small{display:block;font-size:13px;font-weight:700}
+.sign .nm{font-size:clamp(40px,7vw,60px);font-weight:900;line-height:1}
+.sign .kana{font-size:16px;color:#444;margin-top:4px}
+.sign .bar{background:#0b5cad;color:#fff;display:flex;justify-content:space-between;padding:8px 16px;font-size:14px;font-weight:700;gap:10px}
+.sign .snote{background:#f4f6f9;color:#222;padding:10px 16px;font-size:14px;border-top:1px solid #dde3eb}
+.home{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.home li{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.08);border-radius:8px;padding:9px 12px}
+.home b{font-size:17px}
+.home .w{margin-left:auto;font-weight:900;font-size:17px;white-space:nowrap}
+.home .use{display:block;font-size:13px;color:#cfdcf0}
+
+/* ===== 分頁列 ===== */
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .scroll{display:flex;gap:6px;overflow-x:auto;padding:8px max(5vw,16px);max-width:1100px;margin:0 auto;scrollbar-width:none}
+.tabs button{flex:none;font:inherit;font-weight:700;font-size:15px;color:var(--ink);background:var(--soft);border:0;border-radius:999px;padding:8px 13px;cursor:pointer;line-height:1.2;text-align:center}
+.tabs button small{display:block;font-size:12px;font-weight:500}
+.tabs button[aria-selected=true]{background:var(--blue);color:light-dark(#fff,#0c1626)}
+.tabs .sep{flex:none;width:1px;background:var(--line);margin:4px 4px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.panel[hidden]{display:none}
+
+/* ===== 每天 ===== */
+.dayhead .when{font-weight:700;color:var(--blue);font-size:17px}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 0;font-weight:700;font-size:17px}
+.flow i{font-style:normal;color:var(--mute)}
+.hol{display:inline-block;font-size:14px;font-weight:700;color:var(--orange);border:1.5px solid var(--orange);border-radius:6px;padding:0 6px;margin-left:8px;vertical-align:2px}
+.list{display:grid;gap:14px;margin-top:20px}
+
+.leg{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.leg header{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;padding:12px 16px;background:var(--soft)}
+.leg header h3{margin-right:auto}
+.facts{display:flex;gap:12px;flex-wrap:wrap;font-weight:700;font-size:16px}
+.pay{display:inline-flex;align-items:center;gap:5px;font-size:15px;font-weight:700;border-radius:999px;padding:2px 10px 2px 4px;background:var(--blue);color:light-dark(#fff,#0c1626)}
+.pay .ok{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:light-dark(#fff,#0c1626);color:var(--blue);font-size:13px;font-weight:900}
+.pay.buy{background:var(--orange)}
+.pay.buy .ok{color:var(--orange)}
+.pay.taxi{background:none;color:var(--ink);border:2px solid var(--ink);padding:1px 10px}
+.route{list-style:none;margin:0;padding:14px 16px 6px}
+.route li{position:relative;padding:0 0 14px 34px}
+.route li::before{content:"";position:absolute;left:11px;top:8px;bottom:-8px;border-left:3px solid var(--line)}
+.route li:last-child::before{display:none}
+.route .ic{position:absolute;left:0;top:1px;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900;background:var(--bg)}
+.route .st .ic{border:4px solid var(--ink)}
+.route .st .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.route .st .n{font-size:20px;font-weight:900;line-height:1.25}
+.route .st .tag{font-size:13px;font-weight:700;color:var(--mute)}
+.route .rd .ic{background:var(--blue);color:light-dark(#fff,#0c1626)}
+.route .rd .l{font-weight:900;color:var(--blue);font-size:17px}
+.route .rd .d{font-weight:900;font-size:17px}
+.route .rd .m{font-size:15px}
+.route .wk .ic{border:2px dashed var(--mute);color:var(--ink)}
+.route .wk{font-size:15px}
+
+.spot{border:2px solid var(--ink);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center}
+.spot .k{font-size:13px;font-weight:700;color:var(--blue);grid-column:1/-1}
+.spot h3{font-size:22px}
+.spot p{margin:0;grid-column:1}
+.spot .tk{grid-column:2;grid-row:2/4;text-align:right;font-weight:900;font-size:17px;line-height:1.3}
+.spot .tk small{display:block;font-size:14px;font-weight:700}
+.spot .tk.buy{color:var(--orange)}
+@media(max-width:480px){.spot{grid-template-columns:minmax(0,1fr)}.spot .tk{grid-column:1;grid-row:auto;text-align:left;margin-top:6px}}
+
+/* 注意事項：柔和的小卡 */
+.tips{margin-top:18px;background:var(--warn);border-radius:14px;padding:14px 18px}
+.tips h4{margin:0 0 4px;font-size:17px;font-weight:900;color:var(--ink)}
+.tips ul{margin:0;padding-left:20px}
+.tips li{margin:6px 0;font-size:17px;font-weight:500;line-height:1.5}
+.tips li::marker{color:var(--orange)}
+
+/* ===== 參考頁 ===== */
+.tbl{width:100%;border-collapse:collapse;margin-top:14px}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:12px 10px;text-align:left;vertical-align:top}
+.tbl th{font-size:14px;color:var(--mute)}
+.tbl td:first-child{font-weight:900}
+@media(max-width:600px){.tbl thead{display:none}.tbl tr{display:block;border:1px solid var(--line);border-radius:12px;padding:6px 12px;margin-bottom:10px}.tbl td{display:block;border:0;padding:4px 0}.tbl td::before{content:attr(data-h)"　";font-size:13px;font-weight:700;color:var(--mute)}}
+.steps{margin:10px 0 0;padding-left:22px;font-size:17px}
+.steps li{margin-bottom:8px}
+.box{border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:16px}
+.links{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+.links a{display:block;border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-decoration:none;color:var(--ink)}
+.links a b{color:var(--blue);font-size:18px}
+.links a span{display:block;font-size:15px}
+.big{font-size:18px}
+.sub{font-size:22px;margin:28px 0 4px}
+
+/* 退稅 */
+.buy-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:12px}
+.buy-steps>div{border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:17px}
+.buy-steps b{display:block;font-size:19px;margin-bottom:4px}
+.airport{max-width:560px;margin-top:12px}
+@media(max-width:700px){.airport{grid-template-columns:minmax(0,1fr)}}
+.kiosk{margin:10px 0 0;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;background:#fff;max-width:300px}
+.kiosk img{width:100%;max-width:240px;height:auto;display:block;margin:0 auto}
+.kiosk figcaption{font-size:13px;color:#4a5363;margin-top:6px}
+.kiosk figcaption b{display:block;font-size:16px;color:#14181f}
+.judge{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.judge>div{border-radius:10px;padding:8px 10px;font-size:15px}
+.judge b{display:block;font-size:16px}
+.judge .g{border:3px solid var(--blue)}
+.judge .g b{color:var(--blue)}
+.judge .r{border:3px dashed var(--orange)}
+.judge .r b{color:var(--orange)}
+.route .tx .ic{background:var(--orange);color:#fff}
+.route .op{opacity:.85}
+.route .op .n{font-weight:700}
+
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+
+<section class="hero band">
+ <div class="wrap hgrid">
+  <div>
+   <h1>大阪京都搭車指南</h1>
+   <p class="lead">好朋友一起出遊 1/9～1/14。點日期看當天怎麼坐車。</p>
+   <div class="cal" id="cal" aria-label="2027 年 1 月行程日曆"></div>
+   <div class="today" id="today"></div>
+  </div>
+  <div>
+   <div class="sign" aria-label="住處最近的車站：花園町站，四つ橋線 Y17">
+    <div class="top"><span>四つ橋線 Yotsubashi Line</span><span>我們住這站</span></div>
+    <div class="mid">
+     <span class="code"><span>Y<small>17</small></span></span>
+     <div><div class="nm">花園町</div><div class="kana">Hanazonocho</div></div>
+    </div>
+    <div class="bar"><span>← Y16 大国町・難波・西梅田 方向</span><span>岸里 Y18 →</span></div>
+    <div class="snote">回住處：坐到這站，出站走 2 分鐘</div>
+   </div>
+   <ul class="home">
+    <li><span class="code" style="color:#fff">Y17</span><span><b>花園町</b><span class="use">地鐵，大部分行程從這站出發</span></span><span class="w">走 2 分</span></li>
+    <li><span class="code" style="color:#fff">南海</span><span><b>天下茶屋</b><span class="use">往返關西機場</span></span><span class="w">走 9 分</span></li>
+    <li><span class="code" style="color:#fff">JR</span><span><b>新今宮</b><span class="use">去環球影城、大阪城</span></span><span class="w">走 10 分</span></li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<nav class="tabs" aria-label="分頁"><div class="scroll" role="tablist" id="tabs"></div></nav>
+
+<main id="panels"></main>
+
+
+<template id="ref-types">
+ <h2>日本的車怎麼分</h2>
+ <p>這趟會坐到的車，全部都能直接刷西瓜卡。</p>
+ <table class="tbl">
+  <thead><tr><th>日本</th><th>就像台灣的</th><th>這趟會坐到</th></tr></thead>
+  <tbody>
+   <tr><td data-h="日本">地鐵 Osaka Metro</td><td data-h="像">台北捷運</td><td data-h="會坐到">四つ橋線（住處這條）、御堂筋線</td></tr>
+   <tr><td data-h="日本">JR</td><td data-h="像">台鐵</td><td data-h="會坐到">大阪環狀線、ゆめ咲線（去環球影城）</td></tr>
+   <tr><td data-h="日本">南海、京阪</td><td data-h="像">也像台鐵，只是不同公司經營</td><td data-h="會坐到">南海（往返機場）、京阪（去京都）</td></tr>
+   <tr><td data-h="日本">巴士</td><td data-h="像">公車</td><td data-h="會坐到">勝尾寺巴士（只收西瓜卡）</td></tr>
+   <tr><td data-h="日本">新幹線</td><td data-h="像">高鐵</td><td data-h="會坐到">這趟用不到</td></tr>
+  </tbody>
+ </table>
+
+ <h3 class="sub">普通、急行、特急差在哪</h3>
+ <table class="tbl">
+  <thead><tr><th>車上寫</th><th>就像台灣的</th><th>要加錢嗎</th></tr></thead>
+  <tbody>
+   <tr><td data-h="車上寫">普通、各停</td><td data-h="像">區間車，每站都停</td><td data-h="加錢">不用</td></tr>
+   <tr><td data-h="車上寫">準急、急行、快速、空港急行</td><td data-h="像">區間快，跳過小站</td><td data-h="加錢">不用</td></tr>
+   <tr><td data-h="車上寫">京阪的「特急」</td><td data-h="像">區間快，停更少站</td><td data-h="加錢">不用（「プレミアムカー」那節車廂除外）</td></tr>
+   <tr><td data-h="車上寫">南海「ラピート」、JR「はるか」</td><td data-h="像">自強號，要先劃位</td><td data-h="加錢">要，這趟不用坐</td></tr>
+  </tbody>
+ </table>
+
+ <div class="box">
+  <h3>換車</h3>
+  <p style="margin:6px 0 0">換到不同公司的線（地鐵換京阪、地鐵換 JR），就是<b>刷卡出站，再刷卡進站</b>。</p>
+ </div>
+</template>
+
+<template id="ref-card">
+ <h2>西瓜卡（Suica）</h2>
+ <p class="big">坐地鐵、JR、南海、京阪、巴士都刷它，便利商店也能用。</p>
+ <div class="box">
+  <h3>iPhone：加到 Apple Pay</h3>
+  <ol class="steps">
+   <li>打開「錢包」App，點右上角「＋」</li>
+   <li>選「交通卡」→「Suica」</li>
+   <li>輸入金額，用信用卡付款</li>
+  </ol>
+ </div>
+ <div class="box">
+  <h3>加值</h3>
+  <ol class="steps">
+   <li>在錢包點開西瓜卡 →「加值」</li>
+   <li>輸入金額 → 付款</li>
+  </ol>
+ </div>
+ <div class="box">
+  <h3>Android 手機</h3>
+  <p style="margin:6px 0 0">到 JR 車站的售票機買實體「ICOCA」卡，用法一樣。</p>
+ </div>
+</template>
+
+<template id="ref-tax">
+ <h2>退稅</h2>
+
+ <h3 class="sub">買東西時</h3>
+ <div class="buy-steps">
+  <div><b>帶護照</b>結帳時出示護照，掃 QR Code 登記退款方式</div>
+  <div><b>滿 5,000 日圓</b>同一家店、同一天</div>
+  <div><b>東西不要在日本拆開</b>同一張收據少一件，整張都退不了</div>
+ </div>
+
+ <h3 class="sub">回國那天：關西機場照這個順序走</h3>
+ <div class="airport">
+  <ol class="route" style="padding:6px 0 0">
+   <li class="st"><span class="ic"></span><div class="row"><span class="n">起飛前 3 小時從住處出門</span></div></li>
+   <li class="st"><span class="ic"></span><div class="row"><span class="n">出境大廳</span><span class="tag">第 1 航廈 4 樓／第 2 航廈 1 樓</span></div></li>
+   <li class="tx"><span class="ic">稅</span><div class="l" style="font-weight:900;font-size:18px">先找 TAX REFUND 退稅機器，掃護照</div><div>行李箱先不要托運，帶著它和退稅品一起去</div>
+    <div class="judge"><div class="g"><b>GREEN 綠色</b>完成，往下走</div><div class="r"><b>RED 紅色</b>打開行李給海關人員看退稅品</div></div></li>
+   <li class="st"><span class="ic"></span><div class="row"><span class="n">航空公司報到、托運行李</span></div></li>
+   <li class="st"><span class="ic"></span><div class="row"><span class="n">安檢、出境審查</span></div></li>
+   <li class="st op"><span class="ic"></span><div class="row"><span class="n">想領現金：現金退稅櫃台</span><span class="tag">第 1 航廈 3 樓，出境後</span></div></li>
+   <li class="st"><span class="ic"></span><div class="row"><span class="n">登機</span></div></li>
+  </ol>
+ </div>
+
+ <ul class="links">
+  <li><a href="https://www.customs.go.jp/kaigairyoko/taxrefund/refund_hantai.pdf"><b>日本海關 退稅圖解（PDF，繁體中文）</b><span>官方完整版</span></a></li>
+  <li><a href="https://www.kansai-airport.or.jp/tw/tax-refund"><b>關西機場 退稅資訊（繁體中文）</b><span>機器、現金櫃台在機場哪裡</span></a></li>
+ </ul>
+</template>
+
+<template id="ref-maps">
+ <h2>官方路線圖</h2>
+ <p>到車站覺得不對勁，就打開官方路線圖對一下。</p>
+ <ul class="links">
+  <li><a href="https://subway.osakametro.co.jp/img/osakametro_rosenzu_20250404.pdf"><b>Osaka Metro 地鐵路線圖（PDF）</b><span>四つ橋線、御堂筋線，有延伸到箕面萱野</span></a></li>
+  <li><a href="https://www.jr-odekake.net/station/pdf/ubn.pdf"><b>JR 近畿路線圖（PDF）</b><span>大阪環狀線、ゆめ咲線</span></a></li>
+  <li><a href="https://www.keihan.co.jp/travel/tw/pdf/trains/information-for-travelers/routemap_and_stations.pdf"><b>京阪電車路線圖（PDF，繁體中文）</b><span>去京都</span></a></li>
+  <li><a href="https://www.nankai.co.jp/traffic.html"><b>南海電鐵 路線與時刻</b><span>往返關西機場</span></a></li>
+ </ul>
+</template>
+
+<template id="ref-notes">
+ <h2>備註</h2>
+ <div class="tips"><ul>
+  <li>勝尾寺巴士只收西瓜卡，不收現金</li>
+  <li>環球影城門票現場不賣，要先網路買</li>
+  <li>時間、車資是大約數字，當天班次看 Google Maps</li>
+ </ul></div>
+</template>
+
+<script>
+{
+/* 步驟寫法：S=車站 R=坐車 W=走路／換車 */
+const S=(n,c,tag)=>({k:'st',n,c,tag});
+const R=(l,d,m)=>({k:'rd',l,d,m});
+const W=t=>({k:'wk',t});
+const L=(t,time,fare,pay,steps)=>({type:'leg',t,time,fare,pay,steps});
+const P=(t,desc,tk,buy)=>({type:'spot',t,desc,tk,buy});
+const H='花園町',HC='Y17';
+
+/* 常用路段 */
+const toNamba=L('住處 → 心齋橋・道頓堀','約 10 分','190 日圓','刷西瓜卡',[S(H,HC,'上車'),R('四つ橋線','往「西梅田」方向','坐 2 站'),S('難波','Y15','下車'),W('出站往東走約 8 分到道頓堀，再往北就是心齋橋商店街')]);
+const nambaHome=L('心齋橋・道頓堀 → 住處','約 10 分','190 日圓','刷西瓜卡',[S('難波','Y15','上車'),R('四つ橋線','往「住之江公園」方向','坐 2 站'),S(H,HC,'下車')]);
+
+const DAYS=[
+{id:'d1',n:'Day 1',d:9,date:'1/9',w:'六',title:'抵達、逛心齋橋',flow:['關西機場','住處','心齋橋・道頓堀','住處'],
+ items:[
+  L('關西機場 → 住處','約 50 分','970 日圓','刷西瓜卡',[S('関西空港','南海','上車'),W('出海關後跟著「南海電鉄」看板走（不是 JR）'),R('南海電鐵「空港急行」','往「なんば」方向','約 40 分'),S('天下茶屋','南海','下車'),W('出站走 9 分到住處（行李多就坐計程車）')]),
+  toNamba,
+  P('心齋橋・道頓堀','UNIQLO、GU 買發熱衣，逛街吃東西','免費'),
+  nambaHome
+ ]},
+{id:'d2',n:'Day 2',d:10,date:'1/10',w:'日',title:'勝尾寺、梅田',flow:['住處','勝尾寺','梅田','住處'],
+ items:[
+  L('住處 → 箕面萱野','約 45 分','530 日圓','刷西瓜卡',[S(H,HC,'上車'),R('四つ橋線','往「西梅田」方向','坐 1 站'),S('大国町','Y16','換車'),W('走到同一個月台的對面，換御堂筋線'),R('御堂筋線','往「箕面萱野」方向','坐到終點，約 40 分'),S('箕面萱野','M06','下車')]),
+  L('箕面萱野 → 勝尾寺','約 25 分','800 日圓','只收西瓜卡',[S('箕面萱野 站前巴士站','巴士','上車'),R('阪急巴士 30 號','往「勝尾寺」','約 25 分，白天 1 小時 1～2 班'),S('勝尾寺','巴士','下車')]),
+  P('勝尾寺','達摩寺，求勝運、拍滿山的達摩','入山料 500 日圓<small>現場買</small>'),
+  L('勝尾寺 → 梅田','約 55 分','巴士 800＋地鐵 480 日圓','刷西瓜卡',[S('勝尾寺','巴士','上車'),R('阪急巴士 30 號','往「箕面萱野」','約 25 分'),S('箕面萱野','M06','換車'),R('御堂筋線','往「天王寺・なかもず」方向','約 24 分'),S('梅田','M16','下車')]),
+  P('梅田','阪急、阪神百貨，逛街吃晚餐','免費'),
+  L('梅田 → 住處','約 20 分','240 日圓','刷西瓜卡',[W('從梅田站跟著地下街的「四つ橋線」看板，走約 5 分到西梅田站'),S('西梅田','Y11','上車'),R('四つ橋線','往「住之江公園」方向','坐 6 站，約 14 分'),S(H,HC,'下車')])
+ ],
+ tips:['巴士只收西瓜卡，不收現金','地鐵坐車頭寫「箕面萱野」的車；寫「千里中央」的，坐到終點再換一班','到勝尾寺先拍回程巴士時刻表']},
+{id:'d3',n:'Day 3',d:11,date:'1/11',w:'一',hol:'國定假日',title:'京都穿和服',flow:['住處','祇園四条（換和服）','清水寺','伏見稻荷','祇園四条（還和服）','住處'],
+ items:[
+  L('住處 → 祇園四条','約 70 分','730 日圓','刷西瓜卡',[S(H,HC,'上車'),R('四つ橋線','往「西梅田」方向','坐 1 站'),S('大国町','Y16','換車'),W('走到同一個月台的對面，換御堂筋線'),R('御堂筋線','往「新大阪・千里中央」方向','坐 4 站'),S('淀屋橋','M17','換車'),W('跟著「京阪電車」看板走約 3 分：先刷卡出地鐵，再刷卡進京阪'),S('淀屋橋（京阪）','KH01','上車'),R('京阪本線「特急」','往「出町柳」方向','約 50 分'),S('祇園四条','KH39','下車')]),
+  P('和服店','祇園附近換和服','要先預約',true),
+  L('和服店 → 清水寺','約 10 分','一台約 1,000～1,500 日圓','計程車',[W('坐計程車到清水寺（和服店選好後再補路線）')]),
+  P('清水寺','清水舞台、二年坂、三年坂','參拜 500 日圓<small>現場買</small>'),
+  L('清水寺 → 伏見稻荷','約 30 分','240 日圓','刷西瓜卡',[W('下坡走約 20 分到清水五条站（走不動就直接坐計程車到伏見稻荷）'),S('清水五条','KH38','上車'),R('京阪本線「普通」','往「淀屋橋」方向','坐 4 站，約 8 分'),S('伏見稲荷','KH34','下車'),W('出站走 5 分到大鳥居')]),
+  P('伏見稻荷大社','千本鳥居','免費'),
+  L('伏見稻荷 → 祇園四条（還和服）','約 10 分','240 日圓','刷西瓜卡',[S('伏見稲荷','KH34','上車'),R('京阪本線「普通」','往「出町柳」方向','坐 5 站'),S('祇園四条','KH39','下車')]),
+  L('祇園四条 → 住處','約 70 分','730 日圓','刷西瓜卡',[S('祇園四条','KH39','上車'),R('京阪本線「特急」','往「淀屋橋」方向','坐到終點，約 50 分'),S('淀屋橋（京阪）','KH01','換車'),W('跟著「地下鉄 御堂筋線」看板走約 3 分：先刷卡出京阪，再刷卡進地鐵'),R('御堂筋線','往「天王寺・なかもず」方向','坐 4 站'),S('大国町','M21','換車'),W('走到同一個月台的對面，換四つ橋線'),R('四つ橋線','往「住之江公園」方向','坐 1 站'),S(H,HC,'下車')])
+ ],
+ tips:['和服通常傍晚前要還，訂的時候看清楚','清水五条站只停「普通」，不要上特急']},
+{id:'d4',n:'Day 4',d:12,date:'1/12',w:'二',title:'環球影城',flow:['住處','新今宮','環球影城','住處'],
+ items:[
+  L('住處 → 環球影城','約 35 分','200 日圓','刷西瓜卡',[W('從住處走 10 分到 JR 新今宮站（或坐計程車，很近）'),S('新今宮','JR','上車'),R('JR 大阪環狀線','往「西九条・大阪」方向','坐 5 站，約 10 分'),S('西九条','JR','換車'),W('不用出站，換到「ゆめ咲線」的月台'),R('JR ゆめ咲線','往「桜島」方向','坐 2 站'),S('ユニバーサルシティ（環球影城站）','JR','下車'),W('出站走 5 分到園區入口')]),
+  P('環球影城 USJ','','要先網路買<small>現場不賣，1 天券 8,400 日圓起</small>',true),
+  L('環球影城 → 住處','約 35 分','200 日圓','刷西瓜卡',[S('ユニバーサルシティ（環球影城站）','JR','上車'),R('JR ゆめ咲線','往「西九条」方向','坐 2 站'),S('西九条','JR','換車'),W('不用出站，換到大阪環狀線的月台'),R('JR 大阪環狀線','往「弁天町・天王寺」方向','坐 5 站'),S('新今宮','JR','下車'),W('出站走 10 分回住處')])
+ ],
+ tips:['門票現場不賣，要先網路買','車頭寫「ユニバーサルシティ」的是直達車，不用在西九条換']},
+{id:'d5',n:'Day 5',d:13,date:'1/13',w:'三',title:'自由日（還沒決定）',flow:['下面是候選景點，年底前定案'],
+ items:[
+  P('通天閣・新世界','吃串炸、逛商店街','展望台 1,500 日圓<small>現場買</small>'),
+  L('住處 → 通天閣','約 10 分','190 日圓','刷西瓜卡',[S(H,HC,'上車'),R('四つ橋線','往「西梅田」方向','坐 1 站'),S('大国町','Y16','換車'),W('走到同一個月台的對面，換御堂筋線'),R('御堂筋線','往「天王寺・なかもず」方向','坐 1 站'),S('動物園前','M22','下車'),W('出站走 5 分到通天閣')]),
+  P('阿倍野 HARUKAS 展望台','60 樓看大阪夜景，可以接在通天閣後面','2,200 日圓<small>16 樓現場買</small>'),
+  L('住處 → 阿倍野 HARUKAS','約 15 分','240 日圓','刷西瓜卡',[S(H,HC,'上車'),R('四つ橋線','往「西梅田」方向','坐 1 站'),S('大国町','Y16','換車'),W('走到同一個月台的對面，換御堂筋線'),R('御堂筋線','往「天王寺・なかもず」方向','坐 2 站'),S('天王寺','M23','下車'),W('HARUKAS 就在站上，坐電梯到 16 樓買票')]),
+  P('大阪城天守閣','天守閣裡是博物館，頂樓可以看整個公園','1,200 日圓<small>現場買</small>'),
+  L('住處 → 大阪城','約 45 分','200 日圓','刷西瓜卡',[W('從住處走 10 分到 JR 新今宮站（或坐計程車）'),S('新今宮','JR','上車'),R('JR 大阪環狀線','往「天王寺・京橋」方向','坐 7 站，約 16 分'),S('大阪城公園','JR','下車'),W('穿過公園走約 20 分到天守閣')]),
+  P('橘子街（堀江）','服飾和選物店','免費'),
+  L('住處 → 橘子街','約 10 分','190 日圓','刷西瓜卡',[S(H,HC,'上車'),R('四つ橋線','往「西梅田」方向','坐 3 站'),S('四ツ橋','Y14','下車'),W('出站往西走 5 分')])
+ ],
+ tips:['去大阪城：月台螢幕寫「大阪環状線」才上']},
+{id:'d6',n:'Day 6',d:14,date:'1/14',w:'四',title:'掃貨、回家',flow:['住處','心齋橋・道頓堀','住處拿行李','關西機場'],
+ items:[
+  toNamba,
+  nambaHome,
+  L('住處 → 關西機場','約 50 分','970 日圓','刷西瓜卡',[W('從住處走 9 分到南海天下茶屋站（行李多就坐計程車）'),S('天下茶屋','南海','上車'),R('南海電鐵「空港急行」','往「関西空港」方向','約 40 分'),S('関西空港','南海','下車')])
+ ],
+ tips:['上車前看車頭寫「関西空港」，往「和歌山市」的不會到機場','至少起飛前 3 小時出門']}
+];
+
+const REFS=[{id:'types',n:'車種'},{id:'card',n:'西瓜卡'},{id:'tax',n:'退稅'},{id:'maps',n:'路線圖'},{id:'notes',n:'備註'}];
+
+const PAY={'刷西瓜卡':'<span class="pay"><span class="ok" aria-hidden="true">✓</span>西瓜卡</span>','只收西瓜卡':'<span class="pay buy"><span class="ok" aria-hidden="true">✓</span>只收西瓜卡</span>','計程車':'<span class="pay taxi">計程車</span>'};
+const code=c=>c?`<span class="code">${c}</span>`:'';
+const step=x=>{
+ if(x.k==='st')return `<li class="st"><span class="ic"></span><div class="row">${code(x.c)}<span class="n">${x.n}</span><span class="tag">${x.tag||''}</span></div></li>`;
+ if(x.k==='rd')return `<li class="rd"><span class="ic">搭</span><div class="l">${x.l}</div><div class="d">${x.d}</div><div class="m">${x.m}</div></li>`;
+ return `<li class="wk"><span class="ic">走</span><div>${x.t}</div></li>`;
+};
+const leg=x=>`<article class="leg"><header><h3>${x.t}</h3><div class="facts"><span>${x.time}</span><span>${x.fare}</span>${PAY[x.pay]}</div></header><ol class="route">${x.steps.map(step).join('')}</ol></article>`;
+const spot=x=>`<article class="spot"><span class="k">景點</span><h3>${x.t}</h3>${x.desc?`<p>${x.desc}</p>`:''}<div class="tk${x.buy?' buy':''}">${x.tk}</div></article>`;
+
+/* 分頁 */
+const tabs=document.getElementById('tabs'),panels=document.getElementById('panels');
+let th='',ph='';
+for(const d of DAYS){
+ th+=`<button role="tab" data-id="${d.id}" aria-controls="p-${d.id}">${d.n}<small>${d.date} ${d.w}</small></button>`;
+ ph+=`<section class="panel band" role="tabpanel" id="p-${d.id}" hidden><div class="wrap">
+  <div class="dayhead"><div class="when">${d.n}｜${d.date}（${d.w}）${d.hol?`<span class="hol">${d.hol}</span>`:''}</div><h2>${d.title}</h2>
+  <div class="flow">${d.flow.map((f,i)=>(i?'<i>→</i>':'')+`<span>${f}</span>`).join('')}</div></div>
+  <div class="list">${d.items.map(x=>x.type==='leg'?leg(x):spot(x)).join('')}</div>
+  ${d.tips?`<div class="tips"><h4>注意</h4><ul>${d.tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>`:''}
+ </div></section>`;
+}
+th+='<span class="sep" aria-hidden="true"></span>';
+for(const r of REFS){
+ th+=`<button role="tab" data-id="${r.id}" aria-controls="p-${r.id}">${r.n}</button>`;
+ ph+=`<section class="panel band" role="tabpanel" id="p-${r.id}" hidden><div class="wrap">${document.getElementById('ref-'+r.id).innerHTML}</div></section>`;
+}
+tabs.innerHTML=th;panels.innerHTML=ph;
+
+/* 日曆：2027/1/3～1/16 兩週，週日開頭 */
+const OFF={11:'國定假日'};
+const byDate=Object.fromEntries(DAYS.map(d=>[d.d,d]));
+let ch=`<div class="ch">2027 年 1 月</div><div class="grid">`;
+['日','一','二','三','四','五','六'].forEach((w,i)=>ch+=`<div class="wd${i===0||i===6?' off':''}">${w}</div>`);
+for(let n=3;n<=16;n++){
+ const dow=(n-3)%7, d=byDate[n], off=dow===0||dow===6||n===11;
+ const h=OFF[n]?`<span class="h">${OFF[n]}</span>`:'';
+ ch+=d?`<button class="c${off?' off':''}" data-id="${d.id}" aria-pressed="false" aria-label="${d.n} 1/${n} ${d.title}"><span class="n">${n}</span><span class="t">${d.n}</span>${h}</button>`
+      :`<div class="c past${off?' off':''}"><span class="n">${n}</span></div>`;
+}
+ch+=`</div>`;
+const cal=document.getElementById('cal');cal.innerHTML=ch;
+const today=document.getElementById('today');
+
+const show=(id,scroll)=>{
+ for(const b of tabs.querySelectorAll('button')){const on=b.dataset.id===id;b.setAttribute('aria-selected',on);if(on){const sc=tabs;sc.scrollLeft=b.offsetLeft-(sc.clientWidth-b.offsetWidth)/2;}}
+ for(const b of cal.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===id);
+ for(const p of panels.children)p.hidden=p.id!=='p-'+id;
+ const d=DAYS.find(x=>x.id===id);
+ today.hidden=!d;if(d)today.innerHTML=`<div class="k">${d.n}｜${d.date}（${d.w}）</div><div class="v">${d.title}</div>`;
+ if(scroll){const t=document.querySelector('.tabs');const y=t.getBoundingClientRect().top+scrollY;if(scroll==='go'||scrollY>y)scrollTo(0,y);}
+};
+const pick=id=>{history.replaceState(null,'','#'+id);};
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pick(b.dataset.id);show(b.dataset.id,true);});
+cal.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pick(b.dataset.id);show(b.dataset.id,'go');});
+
+/* 打開時：網址有指定就開那頁；旅行期間自動開今天；其他時候開 Day 1 */
+const ids=[...DAYS.map(d=>d.id),...REFS.map(r=>r.id)];
+let start=location.hash.slice(1);
+if(!ids.includes(start)){
+ const now=new Date(Date.now()+9*3600e3);/* 日本時間 */
+ const hit=now.getUTCFullYear()===2027&&now.getUTCMonth()===0&&byDate[now.getUTCDate()];
+ start=hit?hit.id:'d1';
+}
+show(start,false);
+}
+</script>
+</body>
+</html>
