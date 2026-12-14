@@ -2,13 +2,13 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>大阪京都搭車指南</title>
 <meta name="claude:search" content="給好朋友一起去大阪、京都 6 天旅行用的搭車指南。上方日曆標出 1/9～1/14 和日本放假的日子，點日期看當天要坐的每一段車：從哪站上車、坐哪條線、往哪個方向、在哪站下車、多久多少錢、要不要先買票。另有日本車種和台灣對照、西瓜卡加值、新制退稅的機場流程、官方路線圖連結。">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="搭車指南">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0a3a72">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -29,6 +29,9 @@
 --warn:light-dark(#fdf4ea,#2e2213)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html,body{overscroll-behavior:none}
+/* 手機 app 模式：狀態列底下補深藍，內容捲上去不會露出來 */
+.notch{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--deep);z-index:10}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
 a{color:var(--blue)}
 .band{padding-block:clamp(22px,4vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
@@ -39,7 +42,7 @@ h3{font-size:20px;line-height:1.3;margin:0}
 p{margin:0 0 10px}
 
 /* ===== hero：日曆儀表板＋站名看板 ===== */
-.hero{background:var(--deep);color:#fff}
+.hero{background:var(--deep);color:#fff;padding-top:calc(clamp(22px,4vw,44px) + env(safe-area-inset-top,0px))}
 .hero .lead{color:#dce8f7;font-size:16px;margin-bottom:14px}
 .hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,4vw,44px);align-items:start}
 @media(max-width:760px){.hgrid{grid-template-columns:minmax(0,1fr)}}
@@ -68,6 +71,7 @@ p{margin:0 0 10px}
 .today{margin-top:12px;background:rgba(255,255,255,.1);border-radius:10px;padding:10px 14px}
 .today .k{font-size:13px;color:#cfdcf0;font-weight:700}
 .today .v{font-size:18px;font-weight:900}
+.today .f{font-size:15px;color:#dce8f7;margin-top:2px}
 
 .sign{background:#fff;color:#111;border-radius:10px;overflow:hidden;box-shadow:0 14px 0 -8px rgba(0,0,0,.25)}
 .sign .top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px 0;font-size:14px;color:#333;font-weight:700}
@@ -85,7 +89,7 @@ p{margin:0 0 10px}
 .home .use{display:block;font-size:13px;color:#cfdcf0}
 
 /* ===== 分頁列 ===== */
-.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .tabs .scroll{display:flex;gap:6px;overflow-x:auto;padding:8px max(5vw,16px);max-width:1100px;margin:0 auto;scrollbar-width:none}
 .tabs button{flex:none;font:inherit;font-weight:700;font-size:15px;color:var(--ink);background:var(--soft);border:0;border-radius:999px;padding:8px 13px;cursor:pointer;line-height:1.2;text-align:center}
 .tabs button small{display:block;font-size:12px;font-weight:500}
@@ -183,6 +187,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 </style>
 </head>
 <body>
+<div class="notch" aria-hidden="true"></div>
 
 <section class="hero band">
  <div class="wrap hgrid">
@@ -440,16 +445,17 @@ const cal=document.getElementById('cal');cal.innerHTML=ch;
 const today=document.getElementById('today');
 
 const show=(id,scroll)=>{
- for(const b of tabs.querySelectorAll('button')){const on=b.dataset.id===id;b.setAttribute('aria-selected',on);if(on){const sc=tabs;sc.scrollLeft=b.offsetLeft-(sc.clientWidth-b.offsetWidth)/2;}}
+ for(const b of tabs.querySelectorAll('button')){const on=b.dataset.id===id;b.setAttribute('aria-selected',on);if(on){const sc=tabs;sc.scrollTo({left:b.offsetLeft-(sc.clientWidth-b.offsetWidth)/2,behavior:'smooth'});}}
  for(const b of cal.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===id);
  for(const p of panels.children)p.hidden=p.id!=='p-'+id;
  const d=DAYS.find(x=>x.id===id);
- today.hidden=!d;if(d)today.innerHTML=`<div class="k">${d.n}｜${d.date}（${d.w}）</div><div class="v">${d.title}</div>`;
- if(scroll){const t=document.querySelector('.tabs');const y=t.getBoundingClientRect().top+scrollY;if(scroll==='go'||scrollY>y)scrollTo(0,y);}
+ today.hidden=!d;if(d)today.innerHTML=`<div class="k">${d.n}｜${d.date}（${d.w}）</div><div class="v">${d.title}</div><div class="f">${d.flow.join(' → ')}</div>`;
+ /* 只有在已經捲進行程、分頁列黏在上面時，換天才回到該天開頭；其他時候畫面不動 */
+ if(scroll){const t=document.querySelector('.tabs');const st=parseFloat(getComputedStyle(t).top)||0;if(t.getBoundingClientRect().top<=st+1){const y=panels.getBoundingClientRect().top+scrollY-t.offsetHeight-st;if(scrollY>y)scrollTo({top:y,behavior:'instant'});}}
 };
 const pick=id=>{history.replaceState(null,'','#'+id);};
 tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pick(b.dataset.id);show(b.dataset.id,true);});
-cal.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pick(b.dataset.id);show(b.dataset.id,'go');});
+cal.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pick(b.dataset.id);show(b.dataset.id,false);});
 
 /* 打開時：網址有指定就開那頁；旅行期間自動開今天；其他時候開 Day 1 */
 const ids=[...DAYS.map(d=>d.id),...REFS.map(r=>r.id)];
