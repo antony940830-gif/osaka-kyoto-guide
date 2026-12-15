@@ -187,6 +187,19 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--orange);outline-off
 .route .op{opacity:.85}
 .route .op .n{font-weight:700}
 
+/* eSIM 開關圖 */
+.esim .path{display:inline-block;margin:8px 0 4px;font-weight:900;font-size:16px;background:var(--soft);border-radius:8px;padding:4px 10px}
+.srow{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.srow:last-of-type{border-bottom:0}
+.srow>b{font-size:17px}
+.srow>div{display:flex;flex-wrap:wrap;gap:8px 18px}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:16px;font-weight:700}
+.tg{position:relative;width:44px;height:26px;border-radius:13px;background:var(--blue);flex:none}
+.tg::after{content:"開";position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;color:#0b5cad;font:900 11px/20px sans-serif;text-align:center;font-style:normal}
+.tg.off{background:light-dark(#c9d1dc,#3a4a63)}
+.tg.off::after{content:"關";right:auto;left:3px;color:#4a5363}
+.sw.pick{border:2px solid var(--blue);color:var(--blue);border-radius:8px;padding:1px 10px}
+.esim .snote{margin-top:8px;font-weight:700;font-size:16px}
 footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 </style>
 </head>
@@ -329,15 +342,13 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
   <li>時間、車資是大約數字，當天班次看 Google Maps</li>
  </ul></div>
 
- <div class="box">
-  <h3>上網 eSIM：落地關西機場後</h3>
-  <ol class="steps">
-   <li>設定 → 行動服務 → 點 eSIM 那條線 → 打開「開啟此號碼」和「數據漫遊」</li>
-   <li>行動服務 →「行動數據」選 eSIM，最下面「允許行動數據切換」關掉</li>
-   <li>台灣門號 →「數據漫遊」關掉（簡訊照收）</li>
-   <li>等 1～2 分鐘出現 5G／4G 就能上網</li>
-  </ol>
-  <p style="margin:10px 0 0">在台灣裝好後先把 eSIM 線路關著，到日本再開。連不上就先連機場的 <b>KIX-FREE-WiFi</b>。</p>
+ <div class="box esim">
+  <h3>上網 eSIM（落地後）</h3>
+  <div class="path">設定 › 行動服務</div>
+  <div class="srow"><b>eSIM 線路</b><div><span class="sw"><i class="tg"></i>開啟此號碼</span><span class="sw"><i class="tg"></i>數據漫遊</span></div></div>
+  <div class="srow"><b>行動數據</b><div><span class="sw pick">選 eSIM</span><span class="sw"><i class="tg off"></i>允許行動數據切換</span></div></div>
+  <div class="srow"><b>台灣門號</b><div><span class="sw"><i class="tg off"></i>數據漫遊</span></div></div>
+  <div class="snote">連不上 → 機場 Wi-Fi「KIX-FREE-WiFi」</div>
  </div>
 </template>
 
